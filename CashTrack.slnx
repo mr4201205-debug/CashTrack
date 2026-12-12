@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CashTrack.Api/CashTrack.Api.csproj" />
+    <Project Path="src/CashTrack.Core/CashTrack.Core.csproj" />
+    <Project Path="src/CashTrack.Infrastructure/CashTrack.Infrastructure.csproj" />
+    <Project Path="src/CashTrack.Worker/CashTrack.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CashTrack.Tests/CashTrack.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,11 @@
+@CashTrack.Api_HostAddress = http://localhost:5143
+
+GET {{CashTrack.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{CashTrack.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
