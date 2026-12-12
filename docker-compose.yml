@@ -1,0 +1,17 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: cashtrack-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      # The password is read from a local .env file that is not committed.
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+    ports:
+      # host port : container port
+      - "1433:1433"
+    volumes:
+      # A named volume keeps data when the container is recreated.
+      - sqldata:/var/opt/mssql
+
+volumes:
+  sqldata:
