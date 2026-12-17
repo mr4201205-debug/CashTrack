@@ -9,7 +9,7 @@ for January 16, 2027. This README lists a technology only after it is in the cod
 ## Roadmap
 
 - [x] Solution structure, Docker Compose with SQL Server, CI build
-- [ ] Domain models, EF Core, migrations
+- [x] Domain models, EF Core, migrations
 - [ ] Authentication with ASP.NET Core Identity
 - [ ] Cards, per-category cashback rules, budgets
 - [ ] Expense tracking and dashboard totals
