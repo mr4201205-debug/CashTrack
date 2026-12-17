@@ -1,3 +1,5 @@
+using CashTrack.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -7,6 +9,11 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddHealthChecks(); //background engine for healthchecks
+
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException(
+        "Connection string 'Default' is not configured. Set it with dotnet user-secrets.");
+builder.Services.AddInfrastructure(connectionString);
 
 var app = builder.Build();
 
