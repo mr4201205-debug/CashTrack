@@ -1,11 +1,55 @@
-@CashTrack.Api_HostAddress = http://localhost:5143
+@host = http://localhost:7057
 
-GET {{CashTrack.Api_HostAddress}}/openapi/v1.json
-Accept: application/json
+### 1. Register (expect 201)
+POST {{host}}/api/auth/register
+Content-Type: application/json
 
-###
+{
+  "email": "test@example.com",
+  "password": "correct horse battery"
+}
 
-GET {{CashTrack.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 2. Register the same email again (expect 400, email already taken)
+POST {{host}}/api/auth/register
+Content-Type: application/json
 
-###
+{
+  "email": "test@example.com",
+  "password": "correct horse battery"
+}
+
+### 3. Password too short (expect 400)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "short@example.com",
+  "password": "tooshort"
+}
+
+### 4. Login with the right password (expect 200)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "correct horse battery"
+}
+
+### 5. Login with the wrong password (expect 401)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong password here"
+}
+
+### 6. Login with an email that does not exist (expect 401, identical message to #5)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nobody@example.com",
+  "password": "wrong password here"
+}
