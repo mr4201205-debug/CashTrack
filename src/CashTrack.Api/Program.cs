@@ -1,3 +1,4 @@
+using CashTrack.Api.Extensions;
 using CashTrack.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException(
         "Connection string 'Default' is not configured. Set it with dotnet user-secrets.");
 builder.Services.AddInfrastructure(connectionString);
+
+builder.Services.AddCashTrackIdentity();
+
 
 var app = builder.Build();
 
