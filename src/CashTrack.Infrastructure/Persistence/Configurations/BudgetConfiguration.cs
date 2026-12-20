@@ -1,6 +1,7 @@
 ﻿using CashTrack.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using CashTrack.Infrastructure.Identity;
 
 namespace CashTrack.Infrastructure.Persistence.Configurations;
 
@@ -20,5 +21,11 @@ public class BudgetConfiguration : IEntityTypeConfiguration<Budget>
 
         // One budget per user per month.
         builder.HasIndex(b => new { b.UserId, b.Year, b.Month }).IsUnique();
+
+        //Every row belongs to one user only.
+        builder.HasOne<ApplicationUser>()
+              .WithMany()
+              .HasForeignKey(x => x.UserId)
+              .OnDelete(DeleteBehavior.Cascade);
     }
 }

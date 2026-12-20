@@ -1,6 +1,7 @@
 ﻿using CashTrack.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using CashTrack.Infrastructure.Identity;
 
 namespace CashTrack.Infrastructure.Persistence.Configurations;
 
@@ -38,5 +39,11 @@ public class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
 
         // The dashboard's main query is "this user's expenses in a date range".
         builder.HasIndex(e => new { e.UserId, e.SpentOn });
+
+        //Every row belongs to one user only.
+        builder.HasOne<ApplicationUser>()
+              .WithMany()
+              .HasForeignKey(x => x.UserId)
+              .OnDelete(DeleteBehavior.Cascade);
     }
 }

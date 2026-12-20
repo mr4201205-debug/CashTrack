@@ -1,6 +1,7 @@
 ﻿using CashTrack.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using CashTrack.Infrastructure.Identity;
 
 namespace CashTrack.Infrastructure.Persistence.Configurations;
 
@@ -27,5 +28,11 @@ public class CardConfiguration : IEntityTypeConfiguration<Card>
 
         // Tell EF to fill the private _rules list directly instead of looking for a setter.
         builder.Navigation(c => c.Rules).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        //Every row belongs to one user only.
+        builder.HasOne<ApplicationUser>()
+              .WithMany()
+              .HasForeignKey(x => x.UserId)
+              .OnDelete(DeleteBehavior.Cascade);
     }
 }
