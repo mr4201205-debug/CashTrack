@@ -10,7 +10,7 @@ for January 16, 2027. This README lists a technology only after it is in the cod
 
 - [x] Solution structure, Docker Compose with SQL Server, CI build
 - [x] Domain models, EF Core, migrations
-- [ ] Authentication with ASP.NET Core Identity
+- [x] Authentication with ASP.NET Core Identity
 - [ ] Cards, per-category cashback rules, budgets
 - [ ] Expense tracking and dashboard totals
 - [ ] Month-end summaries and 2-year data purge (background jobs)
