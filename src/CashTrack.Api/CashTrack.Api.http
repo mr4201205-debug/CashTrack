@@ -1,4 +1,4 @@
-@host = http://localhost:7057
+@host = https://localhost:7057
 
 ### 1. Register (expect 201)
 POST {{host}}/api/auth/register
@@ -53,3 +53,41 @@ Content-Type: application/json
   "email": "nobody@example.com",
   "password": "wrong password here"
 }
+
+ 
+
+### 7. Not logged in: expect 401
+GET {{host}}/api/cards
+
+### 8. Log in as A: expect 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "a@example.com",
+  "password": "correct horse battery"
+}
+
+### 9. Who am I: expect A's email (200)
+GET {{host}}/api/auth/me
+
+### 10. A's cards: expect ONLY "A card" (200)
+GET {{host}}/api/cards
+
+### 11. Log out: expect 200 (or 204)
+POST {{host}}/api/auth/logout
+
+### 12. Try again after logout: expect 401
+GET {{host}}/api/cards
+
+### 13. Log in as B: expect 200
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "b@example.com",
+  "password": "correct horse battery"
+}
+
+### 14. B's cards: expect ONLY "B card" (200)
+GET {{host}}/api/cards

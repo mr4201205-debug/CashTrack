@@ -24,14 +24,15 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health");   // GET /health returns "Healthy"
+app.MapHealthChecks("/health").AllowAnonymous();   // GET /health returns "Healthy"
 
 app.Run();

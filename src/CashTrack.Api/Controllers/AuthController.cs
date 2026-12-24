@@ -2,6 +2,8 @@
 using CashTrack.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CashTrack.Api.Controllers;
 
@@ -24,6 +26,8 @@ public class AuthController : ControllerBase //built in microsoft class for web 
         _hasher = hasher;
     }
 
+    // [AllowAnonymous] opts out of the "login required" default for this endpoint so new users can register.
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
@@ -50,6 +54,7 @@ public class AuthController : ControllerBase //built in microsoft class for web 
         return StatusCode(StatusCodes.Status201Created, new RegisterResponse(user.Id, user.Email!));
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
@@ -78,8 +83,31 @@ public class AuthController : ControllerBase //built in microsoft class for web 
         if (!result.Succeeded)
             return InvalidCredentials();
 
+        //Issue the session cookie. isPersistent: false makes it a session
+        // cookie that the browser discards when it closes (the idle timeout still applies).
+        await _signIn.SignInAsync(user, isPersistent: true);
+
         return Ok(new LoginResponse(user.Id, user.Email!));
     }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await _signIn.SignOutAsync();   // tells the browser to delete the cookie
+        return NoContent();
+    }
+
+    // "Who am I?" The React app will call this on page load to see if a session exists.
+    [HttpGet("me")]
+    public IActionResult Me()
+    {
+        // These values come from the cookie.
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        return Ok(new { userId, email });
+    }
+
+    
 
     // One message for every failure that is not a lockout.
     private IActionResult InvalidCredentials() =>
