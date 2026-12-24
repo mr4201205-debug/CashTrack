@@ -46,7 +46,7 @@ public class Card
         if (existing is not null)
             existing.UpdateRate(ratePercent);
         else
-            _rules.Add(CardCashbackRule.Create(Id, category, ratePercent));
+            _rules.Add(CardCashbackRule.Create(UserId, Id, category, ratePercent));
     }
 
     //the business rule: use the category's rate, else the "Other" rate, else 0%.

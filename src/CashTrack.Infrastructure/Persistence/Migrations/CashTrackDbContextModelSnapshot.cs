@@ -16,7 +16,7 @@ partial class CashTrackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220020858_AddIdentity";
+    public override string LastMigrationId => "20261224013644_AddRuleUserId";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -98,6 +98,9 @@ partial class CashTrackDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<decimal>("RatePercent")
                     .HasColumnType("decimal(5,2)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
 

@@ -1,6 +1,10 @@
 ﻿using CashTrack.Infrastructure.Identity;
 using CashTrack.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using CashTrack.Api.Services;
+using CashTrack.Core.Abstractions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace CashTrack.Api.Extensions;
 
@@ -34,9 +38,53 @@ public static class IdentityServiceExtensions
         // More iterations means each password guess costs an attacker more time.
         services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210_000);
 
-        // SignInManager needs the authentication system to exist. We configure
-        // the real scheme (tokens or cookies) on Day 4.
-        services.AddAuthentication();
+        // SignInManager needs the authentication system to exist.
+        services
+            .AddAuthentication(IdentityConstants.ApplicationScheme)
+            .AddIdentityCookies();
+
+        // Rechecks the user's security stamp on each cookie. Changing a password changes
+        // the stamp, so old sessions die within this interval. TryAdd is harmless if
+        // it is already registered.
+        services.TryAddScoped<ISecurityStampValidator, SecurityStampValidator<ApplicationUser>>();
+        services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(5));
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            // "__Host-" is a browser-enforced prefix: the cookie must be Secure,
+            // must apply to the whole site, and cannot be set by a subdomain.
+            options.Cookie.Name = "__Host-cashtrack";
+            options.Cookie.Path = "/";
+            options.Cookie.HttpOnly = true;                                  // JavaScript cannot read it
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;         // HTTPS only
+            options.Cookie.SameSite = SameSiteMode.Strict;                   // never sent on cross-site requests
+
+            options.ExpireTimeSpan = TimeSpan.FromDays(7);                  // idle timeout
+            options.SlidingExpiration = true;
+
+            // An API should answer 401 or 403, not redirect to a login page.
+            // We set properties on the existing Events object so we do not remove
+            // the security stamp check Identity already attached.
+            options.Events.OnRedirectToLogin = ctx =>
+            {
+                ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = ctx =>
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+        });
+
+        // Secure by default: every endpoint requires a logged-in user unless it carries
+        // [AllowAnonymous]. A forgotten attribute now fails safely instead of exposing data.
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
+
 
         return services;
     }

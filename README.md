@@ -6,20 +6,7 @@ method and category, and track credit card cashback per card and category.
 **Status: work in progress.** Started December 2026, first release targeted
 for January 16, 2027. This README lists a technology only after it is in the code.
 
-## Roadmap
 
-- [x] Solution structure, Docker Compose with SQL Server, CI build
-- [x] Domain models, EF Core, migrations
-- [x] Authentication with ASP.NET Core Identity
-- [ ] Cards, per-category cashback rules, budgets
-- [ ] Expense tracking and dashboard totals
-- [ ] Month-end summaries and 2-year data purge (background jobs)
-- [ ] React frontend
-- [ ] Redis caching and rate limiting
-- [ ] Real-time dashboard updates (SignalR)
-- [ ] MongoDB audit log and monthly summaries
-- [ ] Azure deployment with CI/CD
-- [ ] Two-factor authentication (TOTP), security hardening
 
 ## Current stack
 
