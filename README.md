@@ -63,7 +63,7 @@ git clone https://github.com/mr4201205-debug/cashtrack.git
 cd cashtrack
 
 # Create your local settings, then edit .env and set a strong SA_PASSWORD
-Copy-Item .env.example .env
+Copy-Item .env.example
 
 # Start SQL Server
 docker compose up -d
