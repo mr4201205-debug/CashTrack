@@ -63,3 +63,6 @@ app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous();   // GET /health returns "Healthy"
 
 app.Run();
+
+//Program.cs is internal...this line lets the integration tests use it.
+public partial class Program { }
