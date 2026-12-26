@@ -42,6 +42,12 @@ CashTrack
 ├── docker-compose.yml
 └── .env.example
 ```
+## Tests
+
+`dotnet test` runs unit tests and integration tests. The integration tests start a real
+SQL Server in Docker (Testcontainers), run the API in memory, and verify authentication,
+cashback calculation, and that one user can never read or change another user's data.
+Docker must be running.
 
 ## Design decisions
 
