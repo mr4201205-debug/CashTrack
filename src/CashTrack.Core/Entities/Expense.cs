@@ -101,4 +101,11 @@ public class Expense
         DeletedAtUtc = utcNow;
     }
 
+    // Undoes a soft delete. The service decides whether the recovery window has passed.
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAtUtc = null;
+    }
+
 }

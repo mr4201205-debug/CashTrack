@@ -39,6 +39,8 @@ builder.Services.AddCashTrackIdentity();
 // Scoped: one instance per HTTP request, sharing that request's DbContext.
 builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<IBudgetService, BudgetService>();
+builder.Services.AddSingleton(TimeProvider.System);   // the real clock; tests supply a fake one
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
 
 
 var app = builder.Build();
