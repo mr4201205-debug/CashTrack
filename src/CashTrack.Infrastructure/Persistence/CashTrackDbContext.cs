@@ -28,6 +28,7 @@ public class CashTrackDbContext : IdentityUserContext<ApplicationUser, Guid>
     public DbSet<CardCashbackRule> CardCashbackRules => Set<CardCashbackRule>();
     public DbSet<Expense> Expenses => Set<Expense>();
     public DbSet<Budget> Budgets => Set<Budget>();
+    public DbSet<MonthlySummary> MonthlySummaries => Set<MonthlySummary>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,5 +52,8 @@ public class CashTrackDbContext : IdentityUserContext<ApplicationUser, Guid>
         modelBuilder.Entity<Expense>()
             .HasQueryFilter(QueryFilterNames.Tenant, e => e.UserId == CurrentUserId)
             .HasQueryFilter(QueryFilterNames.SoftDelete, e => !e.IsDeleted);
+
+        modelBuilder.Entity<MonthlySummary>()
+            .HasQueryFilter(QueryFilterNames.Tenant, s => s.UserId == CurrentUserId);
     }
 }

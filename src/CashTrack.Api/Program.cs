@@ -43,6 +43,13 @@ builder.Services.AddSingleton(TimeProvider.System);   // the real clock; tests s
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
+builder.Services.AddScoped<ISummaryService, SummaryService>();
+
+// Background jobs run inside the API process for now (Temporary; later move to worker but might cost money on Azure).
+builder.Services.AddCashTrackJobs(
+    enabled: builder.Configuration.GetValue("Jobs:Enabled", true),
+    interval: TimeSpan.FromMinutes(builder.Configuration.GetValue("Jobs:IntervalMinutes", 60)));
+
 
 var app = builder.Build();
 

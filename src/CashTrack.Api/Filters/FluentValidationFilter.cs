@@ -3,7 +3,6 @@
 //so controllers never need validation code.
 
 using FluentValidation;
-using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 

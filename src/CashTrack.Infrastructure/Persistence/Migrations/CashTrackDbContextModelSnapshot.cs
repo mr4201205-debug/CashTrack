@@ -16,7 +16,7 @@ partial class CashTrackDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224013644_AddRuleUserId";
+    public override string LastMigrationId => "20261227221106_AddMonthlySummaries";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -170,6 +170,52 @@ partial class CashTrackDbContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("CK_Expenses_Amount_Positive", "[Amount] > 0");
 
                         t.HasCheckConstraint("CK_Expenses_Card_Matches_Method", "([PaymentMethod] = 'Credit' AND [CardId] IS NOT NULL) OR ([PaymentMethod] <> 'Credit' AND [CardId] IS NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("CashTrack.Core.Entities.MonthlySummary", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("BreakdownJson")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<decimal?>("Budget")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("CashbackTotal")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("ExpenseCount")
+                    .HasColumnType("int");
+
+                b.Property<int>("Month")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("TotalSpent")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Year")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId", "Year", "Month")
+                    .IsUnique();
+
+                b.ToTable("MonthlySummaries", t =>
+                    {
+                        t.HasCheckConstraint("CK_MonthlySummaries_Month", "[Month] BETWEEN 1 AND 12");
+
+                        t.HasCheckConstraint("CK_MonthlySummaries_Totals", "[TotalSpent] >= 0 AND [CashbackTotal] >= 0 AND [ExpenseCount] >= 0");
                     });
             });
 
@@ -337,6 +383,15 @@ partial class CashTrackDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("CardId")
                     .OnDelete(DeleteBehavior.Restrict);
 
+                b.HasOne("CashTrack.Infrastructure.Identity.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("CashTrack.Core.Entities.MonthlySummary", b =>
+            {
                 b.HasOne("CashTrack.Infrastructure.Identity.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")

@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CashTrack.Api.Services;
 
+//This class' job is to coordinate the workflow: it queries or saves Budget records through CashTrackDbContext,
+//attaches the current UserId,and converts the internal Budget entity into a safe BudgetResponse DTO for the API.
+
 public class BudgetService : IBudgetService
 {
     private readonly CashTrackDbContext _db;
