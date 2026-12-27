@@ -41,6 +41,7 @@ builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<IBudgetService, BudgetService>();
 builder.Services.AddSingleton(TimeProvider.System);   // the real clock; tests supply a fake one
 builder.Services.AddScoped<IExpenseService, ExpenseService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 
 var app = builder.Build();
