@@ -8,6 +8,9 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace CashTrack.Api.Extensions;
 
+//This class configures user accounts, password and lockout rules, hardened cookie sessions,
+//and default-deny authentication for the API.
+
 public static class IdentityServiceExtensions
 {
     public static IServiceCollection AddCashTrackIdentity(this IServiceCollection services)

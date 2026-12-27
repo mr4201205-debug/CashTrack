@@ -4,6 +4,7 @@ using CashTrack.Core.Entities;
 using CashTrack.Core.Exceptions;
 using CashTrack.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using CashTrack.Core.Policies;
 
 namespace CashTrack.Api.Services;
 
@@ -12,9 +13,7 @@ public class ExpenseService : IExpenseService
     // Abuse limit, counted per user per calendar month.
     private const int MaxExpensesPerMonth = 1000;
 
-    // How long after deleting an expense the user can still restore it.
-    // Day 9's purge job will permanently remove rows deleted longer ago than this.
-    private static readonly TimeSpan RestoreWindow = TimeSpan.FromDays(7);
+    
 
     private readonly CashTrackDbContext _db;
     private readonly ICurrentUser _currentUser;
@@ -32,6 +31,8 @@ public class ExpenseService : IExpenseService
 
     public async Task<ExpenseResponse> CreateAsync(CreateExpenseRequest request, CancellationToken ct)
     {
+        await EnsureMonthIsOpenAsync(request.SpentOn, ct);
+
         // 1. Abuse limit. We count soft-deleted rows too, otherwise an add-and-delete loop
         //    could grow the table without bound. Only the SoftDelete filter is lifted:
         //    the Tenant filter still limits the count to this user's rows.
@@ -98,6 +99,8 @@ public class ExpenseService : IExpenseService
         var expense = await _db.Expenses.FirstOrDefaultAsync(e => e.Id == id, ct);
         if (expense is null) return false;
 
+        await EnsureMonthIsOpenAsync(expense.SpentOn, ct);
+
         expense.Delete(_time.GetUtcNow().UtcDateTime);
         await _db.SaveChangesAsync(ct);
         return true;
@@ -115,12 +118,25 @@ public class ExpenseService : IExpenseService
         if (expense is null) return null;
 
         var deletedAt = expense.DeletedAtUtc ?? DateTime.MinValue;
-        if (_time.GetUtcNow().UtcDateTime - deletedAt > RestoreWindow)
+        if (_time.GetUtcNow().UtcDateTime - deletedAt > RetentionPolicy.SoftDeleteRestoreWindow)
             return null;   // too late: treated as "not found"
+
+        await EnsureMonthIsOpenAsync(expense.SpentOn, ct);
 
         expense.Restore();
         await _db.SaveChangesAsync(ct);
 
         return ExpenseResponse.From(expense);
+    }
+
+    // A month that already has a saved summary is final. Changing its expenses would make
+    // the summary wrong, so we refuse. The tenant filter limits the check to this user.
+    private async Task EnsureMonthIsOpenAsync(DateOnly date, CancellationToken ct)
+    {
+        var closed = await _db.MonthlySummaries
+            .AnyAsync(s => s.Year == date.Year && s.Month == date.Month, ct);
+
+        if (closed)
+            throw new DomainException("That month is closed. Its summary has been saved and can no longer change.");
     }
 }

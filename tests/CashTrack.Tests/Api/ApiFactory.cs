@@ -30,6 +30,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // overrides user secrets, so these tests can never reach the dev database.
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", connectionString);
 
+        // Tests call the job classes directly, with a clock they choose. The timer stays off.
+        Environment.SetEnvironmentVariable("Jobs__Enabled", "false");
+
         // The first use of Services builds and starts the app. Then the schema. 
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CashTrackDbContext>();
