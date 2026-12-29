@@ -13,7 +13,7 @@ export function AppShell() {
     const user = session.data
     if (!user) return null
 
-    const current = navItems.find((item) => (item.to === "/" ? pathname === "/" : pathname.startsWith(item.to)))
+    const current = navItems.find((item) => pathname.startsWith(item.to))
 
     return (
         <SidebarProvider>

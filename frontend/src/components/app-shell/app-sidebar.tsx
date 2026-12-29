@@ -47,7 +47,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
                         <SidebarMenu>
                             {navItems.map((item) => {
                                 // "/" must match exactly, otherwise it would be active on every page.
-                                const isActive = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to)
+                                const isActive = pathname.startsWith(item.to)
                                 return (
                                     <SidebarMenuItem key={item.to}>
                                         <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>
