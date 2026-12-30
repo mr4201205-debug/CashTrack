@@ -12,6 +12,11 @@ const DashboardPage = lazy(() =>
     import("@/pages/dashboard-page").then((m) => ({ default: m.DashboardPage })),
 )
 
+const ExpensesPage = lazy(() =>
+    import("@/pages/expenses-page").then((m) => ({ default: m.ExpensesPage })),
+)
+
+
 
 // Routes without a path are "layout routes": they wrap their children without adding to the URL.
 export const router = createBrowserRouter([
@@ -38,7 +43,10 @@ export const router = createBrowserRouter([
                     },
                     {
                         path: "/expenses",
-                        element: <PlaceholderPage title="Expenses" text="Your daily spending table and the add-expense form." />,
+                        element: (
+                            <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading expenses...</div>}>
+                                <ExpensesPage />
+                            </Suspense>),
                     },
                     {
                         path: "/cards",

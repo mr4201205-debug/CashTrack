@@ -50,3 +50,53 @@ export interface BudgetResponse {
     month: number
     amount: number
 }
+
+export interface CashbackRule {
+    category: Category
+    ratePercent: number
+}
+
+// Mirrors the API's card response.
+export interface CardResponse {
+    id: string
+    nickname: string
+    isArchived: boolean
+    rules: CashbackRule[]
+}
+
+// Mirrors the API's expense response. spentOn is a plain "YYYY-MM-DD" string.
+export interface ExpenseResponse {
+    id: string
+    amount: number
+    paymentMethod: PaymentMethod
+    cardId: string | null
+    category: Category
+    description: string | null
+    spentOn: string
+    cashbackRatePercent: number
+    cashbackAmount: number
+}export interface CashbackRule {
+  category: Category
+  ratePercent: number
+}
+
+// Mirrors the API's card response.
+export interface CardResponse {
+  id: string
+  nickname: string
+  isArchived: boolean
+  rules: CashbackRule[]
+}
+
+// Mirrors the API's expense response. spentOn is a plain "YYYY-MM-DD" string.
+export interface ExpenseResponse {
+  id: string
+  amount: number
+  paymentMethod: PaymentMethod
+  cardId: string | null
+  category: Category
+  description: string | null
+  spentOn: string
+  cashbackRatePercent: number
+  cashbackAmount: number
+}

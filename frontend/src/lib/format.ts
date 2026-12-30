@@ -17,3 +17,21 @@ export function currentYearMonth() {
     const now = new Date()
     return { year: now.getFullYear(), month: now.getMonth() + 1 }
 }
+
+// Today plus or minus whole days, as a local "YYYY-MM-DD" string.
+export function localIsoDateOffset(days: number): string {
+    const date = new Date()
+    date.setDate(date.getDate() + days)
+    return toLocalIsoDate(date)
+}
+
+// "2026-12-29" becomes a Date at LOCAL midnight. We never call new Date("2026-12-29"),
+// because that string means UTC midnight and shows the previous day somewhere else.
+export function parseIsoDate(iso: string): Date {
+    const [year, month, day] = iso.split("-").map(Number)
+    return new Date(year, month - 1, day)
+}
+
+// "Tue, Dec 29"
+export const formatDayLabel = (iso: string) =>
+    new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(parseIsoDate(iso))

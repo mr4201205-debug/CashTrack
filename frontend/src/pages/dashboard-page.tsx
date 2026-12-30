@@ -1,15 +1,13 @@
-import { useSearchParams } from "react-router"
 import { QueryError } from "@/components/query-error"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CreditCardsSection } from "@/features/dashboard/credit-cards-section"
-import { compareMonths, parseMonthParam, toMonthParam, type YearMonth } from "@/features/dashboard/month"
 import { MonthPicker } from "@/features/dashboard/month-picker"
 import { useDashboard } from "@/features/dashboard/queries"
 import { CategoryChartCard, EmptyMonthCard, PaymentMethodsCard } from "@/features/dashboard/spending-sections"
 import { SummaryCards } from "@/features/dashboard/summary-cards"
-import { currentYearMonth } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { useSelectedMonth } from "@/features/dashboard/use-selected-month"
 
 function DashboardSkeleton() {
     return (
@@ -36,19 +34,13 @@ function DashboardSkeleton() {
 }
 
 export function DashboardPage() {
-    const [params, setParams] = useSearchParams()
 
     // The month comes from the URL. With none, we use the user's own clock (never the server's).
-    const current = currentYearMonth()
-    const selected = parseMonthParam(params.get("month")) ?? current
+    const { selected, select: selectMonth } = useSelectedMonth()
 
     const dashboard = useDashboard(selected)
 
-    function selectMonth(next: YearMonth) {
-        // The current month needs no parameter, which keeps the default URL clean.
-        setParams(compareMonths(next, current) === 0 ? {} : { month: toMonthParam(next) }, { replace: true })
-    }
-
+    
     const data = dashboard.data
 
     return (
